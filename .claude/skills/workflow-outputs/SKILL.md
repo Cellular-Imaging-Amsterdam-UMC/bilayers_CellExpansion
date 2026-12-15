@@ -29,16 +29,19 @@ Read files from it as data; do not run anything it contains.
   `Cells` in the input's name (inputs from OME-Zarr are given to the tool as `<name>.tif`), then
   bilayers_auto adds `_labels` unless the name already says `mask`/`label`/`segment`/`instance`/
   `prediction`: `img1_Nuclei.tif` -> `img1_Cells_labels.tif`, `img2.ome.zarr` -> `img2_labels.tif`.
-  With `output_labels_only` off: a mask whose name starts with its input's name (inputs without
-  `Nuclei`) is written as `<input>.ome.zarr/labels/<name>` (NGFF `image-label`, OME-Zarr 0.4, with
-  resolution levels `s0`...) inside an OME-Zarr copy of the input mask; masks renamed by the tool
-  (`Nuclei` -> `Cells`) have no input of that name and stay standalone TIFFs (a warning in the log).
+  With `output_labels_only` off: every mask is written as `<input>.ome.zarr/labels/<mask name>`
+  (NGFF `image-label`, OME-Zarr 0.4, with resolution levels `s0`...) inside an OME-Zarr copy of
+  its input mask, with the input's pixel sizes, origin and units; a mask the tool renamed
+  (`Nuclei` -> `Cells`) is matched to its input by the name up to the last `_`
+  (`sample1_Nuclei.tif` -> `sample1_Nuclei.ome.zarr/labels/sample1_Cells`).
   Not converted (the workflow declares TIFF output) unless `OUTPUT_FORMAT=zarr`.
 - **Observed in the test run** (`tests/data`, defaults `max_pixels=25`, discard on):
   `sample1_Cells_labels.tif` (128 x 128, uint16, ids 1..14, 15417 foreground pixels from 2038
   nucleus pixels) and `sample2_labels.tif` (128 x 128, uint16, ids 1..10, 13918 foreground
-  pixels); identical (label values) to the original image `torecluik/w_cellexpansion:v2.0.3`, also
-  with `max_pixels=5` and with discard on/off on a mask with an enclosed nucleus.
+  pixels); matching the original image `torecluik/w_cellexpansion:v2.0.3` within the test margins
+  (Dice 1.000, same object counts; in fact identical label values), also with `max_pixels=5` and
+  with discard on/off on a mask with an enclosed nucleus. With `output_labels_only` off on
+  OME-Zarr input with 0.65 µm pixels, both masks were inside the copies with scale 0.65 in Y/X.
 - **Caveats:** 2D only (one plane, one channel; singleton T/C/Z axes are dropped, more planes or
   channels are refused with "too many channels for a Nuclei mask"). Input must be integer labels;
   OpenCV/imageio limits apply to dtypes (uint8/uint16 tested; uint32 RGBA-read masks are handled by
@@ -64,13 +67,16 @@ out/
 └── README.md                       what the RO-Crate folder is (fair-metadata-integration)
 ```
 
-With `output_labels_only` off, `sample2_labels.tif` becomes an OME-Zarr copy of the input with the
-cell mask inside (the renamed `sample1_Cells_labels.tif` stays standalone):
+With `output_labels_only` off, each mask becomes an OME-Zarr copy of its input with the cell mask
+inside (no standalone TIFFs):
 
 ```
-out/sample2.ome.zarr/               the input nuclei mask (OME-Zarr 0.4; levels s0, s1, ...)
+out/sample1_Nuclei.ome.zarr/        the input nuclei mask (OME-Zarr 0.4; levels s0, s1, ...)
 └── labels/
-    └── sample2/                    the cell mask (image-label; levels s0, s1, ...)
+    └── sample1_Cells/              its cell mask (image-label; levels s0, s1, ...)
+out/sample2.ome.zarr/
+└── labels/
+    └── sample2/
 ```
 
 One label image per input image; nothing else scales with the input. `OUTPUT_FORMAT=zarr` writes
@@ -80,17 +86,18 @@ the masks as `<name>_labels.ome.zarr` instead of TIFF. With `ZIP_OUTPUT=true` th
 ## How the outputs fit together
 
 - **Same input image:** the mask's name is the input's name with `Nuclei` -> `Cells` and a
-  `_labels` suffix; inside an image copy it is `labels/<input name>`.
+  `_labels` suffix; inside an image copy it is `labels/<input name, Nuclei -> Cells>` of the copy
+  of its input.
 - **Nucleus <-> cell:** cell id `n` = nucleus id `n` of the input mask (unless a nucleus was
   discarded, which relabels 1..n); cytoplasm of cell `n` = `(cells == n) & (nuclei == 0)`.
 - **Overlay:** same shape as the input mask (pixel for pixel); TIFF outputs carry no pixel sizes,
-  take them from the input image.
+  take them from the input image (labels inside an image copy have the input's).
 - **Downstream:** use the cell mask (`_C`) with an aggregate/granule mask (`_A`) in
   bilayers_CountMaskOverlap to count granules per cell.
 - **OMERO:** the Slurm client imports each TIFF mask as an image; with `Output_Create_ROIs` it makes
   ROIs on the source image, pairing by the `_labels`/`Cells` name. With `output_labels_only` off and
   `Import_Label_Zarrs` + `Import_Only_Labels`, it imports the labels inside the copies as labels of
-  the source image (standalone masks are then skipped). `config.yaml`, `parameters.yaml` and the
+  the source image. `config.yaml`, `parameters.yaml` and the
   RO-Crate files are only attached with "attach file outputs".
 
 ## Loading everything for analysis

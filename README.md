@@ -34,9 +34,10 @@ which the Slurm client (BIOMERO) calls with the values in `config.yaml`.
   bilayers_auto adds `_labels` unless the name already says `mask`/`label`/..., e.g.
   `img1_Nuclei.tif` -> `img1_Cells_labels.tif`, `img2.ome.zarr` -> `img2_labels.tif`. Only the cell
   mask is written; the nuclei and cytoplasm masks the algorithm computes are not.
-  With `output_labels_only` off, each cell mask whose name starts with its input's name (inputs
-  without `Nuclei` in the name) is written as `<input>.ome.zarr/labels/<name>` inside an OME-Zarr
-  copy of its input mask; the others stay standalone label images.
+  With `output_labels_only` off, each cell mask is written as `<input>.ome.zarr/labels/<name>`
+  inside an OME-Zarr copy of its input mask, with the input's pixel sizes, also when the tool
+  renamed it (matched by the name up to the last `_`: `img1_Nuclei` -> `img1_Cells` goes into
+  `img1_Nuclei.ome.zarr/labels/img1_Cells`).
 - The output folder is a Workflow RO-Crate: `ro-crate-metadata.json`, `config.yaml`,
   `parameters.yaml` (and `ro-crate-preview.html`). The `workflow-outputs` skill
   (`.claude/skills/workflow-outputs/SKILL.md`) and `notebooks/read-outputs.ipynb` describe and read it.
@@ -87,7 +88,7 @@ output_labels_only: true
 Docker/Podman, `--env NAME=value` for Apptainer): `OUTPUT_FORMAT` (`auto`, `zarr`, `tiff`,
 `keep`), `ZIP_OUTPUT`, `RO_CRATE`, `RO_CRATE_INPUT` (`reference`/`copy`), `CONVERT_INPUTS`,
 `TOOL_FORMATS`, `OMEZARR_VERSION`; see the template's
-[container contract](https://github.com/NL-BioImaging/bilayers-auto-container/blob/v0.2.0/.claude/skills/create-bilayers-container/references/container-contract.md).
+[container contract](https://github.com/NL-BioImaging/bilayers-auto-container/blob/v0.2.1/.claude/skills/create-bilayers-container/references/container-contract.md).
 
 ## Development and release
 

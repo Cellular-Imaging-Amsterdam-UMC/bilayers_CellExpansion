@@ -21,8 +21,8 @@ RUN pip install -r /opt/tool/requirements-tool.txt \
     && pip install --no-deps /tmp/biaflows-utilities \
     && chmod +x /tmp/biaflows-utilities/bin/* && cp /tmp/biaflows-utilities/bin/* /usr/bin/ \
     && rm -rf /tmp/biaflows-utilities
-# the original BIAFLOWS wrapper and algorithm, unchanged (its descriptor.json is written from
-# config.yaml at run time, see wrapper.py)
+# the original BIAFLOWS wrapper and algorithm, unchanged (the descriptor BiaflowsJob reads is
+# written from config.yaml at run time by bilayers_auto's biaflows_tool, see wrapper.py)
 COPY biaflows/ /app/biaflows/
 # <<< tool layer
 
@@ -33,7 +33,7 @@ COPY biaflows/ /app/biaflows/
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python
 RUN uv venv /opt/bilayers --python 3.12 \
-    && uv pip install --no-cache --python /opt/bilayers/bin/python "bilayers-auto-container @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git@v0.2.0" \
+    && uv pip install --no-cache --python /opt/bilayers/bin/python "bilayers-auto-container @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git@v0.2.1" \
     && chmod -R a+rX /opt/bilayers /opt/uv-python
 
 LABEL org.opencontainers.image.title="bilayers_CellExpansion" \
