@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the test tools (bilayers-auto-container at the template tag)
+        run: pip install -r requirements-dev.txt
+      - name: Validate config.yaml (bilayers schema and the Slurm client's parser)
+        run: bilayers-auto validate config.yaml --slurm
+      - name: Tests (without the container)
+        run: pytest -m "not container"

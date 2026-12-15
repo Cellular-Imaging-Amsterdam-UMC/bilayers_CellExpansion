@@ -1,0 +1,116 @@
+# Bilayers spec of this workflow; the Slurm client (BIOMERO) reads it directly from the repository
+# (at a release tag). Drafted with `bilayers-auto from-biaflows` from the BIAFLOWS descriptor.json of
+# W_CellExpansion v2.0.3, which runs unchanged as /app/biaflows/wrapper.py (see wrapper.py).
+# The tool reads TIFF (imageio), so OME-Zarr inputs from the Slurm client are converted to TIFF; it
+# writes TIFF label images, returned as TIFF (imported like OME-Zarr).
+citations:
+  - name: "CellExpansion (W_CellExpansion v2.0.3)"
+    # no DOI exists for this workflow: the pinned source release
+    doi: "https://github.com/TorecLuik/W_CellExpansion/tree/v2.0.3"
+    license: "GPL-3.0"
+    description: "2D cell expansion: grows each nucleus of a nuclei label mask by at most max_pixels
+      pixels (each background pixel goes to its nearest nucleus) into a cell label mask with the
+      same label ids. Algorithm by Ron Hoebe (Amsterdam UMC), BIAFLOWS workflow by Torec Luik."
+
+docker_image:
+  org: cellularimagingcf
+  name: bilayers_cellexpansion
+  tag: "v1.0.0"
+  platform: "linux/amd64"
+
+algorithm_folder_name: "CellExpansion"
+
+exec_function:
+  name: "generate_cli_command"
+  # the original BIAFLOWS wrapper inside the container; the container entrypoint (wrapper.py)
+  # calls it BIAFLOWS style (--infolder --outfolder --gtfolder --local -nmc --<id> <value>)
+  cli_command: "python3.7 /app/biaflows/wrapper.py"
+  hidden_args:
+
+inputs:
+  - name: infolder
+    type: image
+    label: "Nuclei label masks"
+    description: "Folder of 2D nuclei label masks (integer images, 0 = background, one id per nucleus),
+      one image per file or OME-Zarr store"
+    cli_tag: "--infolder"
+    cli_order: 1
+    default: "directory"
+    optional: false
+    format:
+      - tiff
+    folder_name: "/data/in"
+    file_count: multiple
+    unique_string:
+      - "*"
+    section_id: "inputs"
+    mode: "beginner"
+    subtype:
+      - label
+    depth: false
+    timepoints: false
+    tiled: false
+    pyramidal: false
+
+outputs:
+  - name: outfolder
+    type: image
+    label: "Cell label masks"
+    description: "One 2D cell label mask per input (TIFF, same label ids as the nuclei; 'Nuclei' in the
+      file name replaced by 'Cells')"
+    cli_tag: "--outfolder"
+    cli_order: 2
+    default: "directory"
+    optional: false
+    format:
+      - tiff
+    folder_name: "/data/out"
+    file_count: multiple
+    unique_string:
+      - "*"
+    section_id: "outputs"
+    mode: "beginner"
+    subtype:
+      - label
+    depth: false
+    timepoints: false
+    tiled: false
+    pyramidal: false
+
+parameters:
+  # names are the BIAFLOWS parameter ids the original wrapper reads
+  - name: max_pixels
+    type: integer
+    label: "Max pixels"
+    description: "Maximum distance (pixels) a cell is expanded beyond its nucleus"
+    default: 25
+    cli_tag: "--max_pixels"
+    cli_order: 10
+    optional: false
+    section_id: "parameters"
+    mode: "beginner"
+  - name: discard_cells_without_cytoplasm
+    type: checkbox
+    label: "Discard cells without cytoplasm"
+    description: "Remove nuclei that get no cytoplasm pixels (and relabel the remaining cells 1..n)"
+    default: true
+    append_value: true
+    cli_tag: "--discard_cells_without_cytoplasm"
+    cli_order: 11
+    optional: false
+    section_id: "parameters"
+    mode: "beginner"
+  - name: output_labels_only
+    type: checkbox
+    label: Output labels only
+    description: Write only the label images (on), or write each into an OME-Zarr copy of its input
+      image, as NGFF labels (off; the image is copied into the output, so import only the labels).
+    default: true
+    append_value: false
+    cli_tag: --output_labels_only
+    cli_order: 12
+    section_id: output
+    mode: advanced
+    optional: false
+
+display_only:

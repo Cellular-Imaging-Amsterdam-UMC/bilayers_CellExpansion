@@ -1,0 +1,7 @@
+.git
+.github
+.claude
+notebooks
+tests
+.pytest_cache
+**/__pycache__
