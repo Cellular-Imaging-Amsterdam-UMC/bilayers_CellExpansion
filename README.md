@@ -86,11 +86,16 @@ discard_cells_without_cytoplasm: true
 output_labels_only: true
 ```
 
+To run again with an earlier run's values, give its `parameters.yaml` (every output folder has one):
+`./run.sh images/ more-results/ --params results/parameters.yaml`. Arguments on the command line still
+win, e.g. to change one value, and the output folder is the new run's. With `docker run`, mount the
+earlier output folder and give it as `--params` (template v0.3.0).
+
 **Settings** (environment, e.g. `ZIP_OUTPUT=true ./run.sh ...`, or `-e NAME=value` for
 Docker/Podman, `--env NAME=value` for Apptainer): `OUTPUT_FORMAT` (`auto`, `zarr`, `tiff`,
 `keep`), `ZIP_OUTPUT`, `RO_CRATE`, `RO_CRATE_INPUT` (`reference`/`copy`), `CONVERT_INPUTS`,
 `TOOL_FORMATS`, `OMEZARR_VERSION`; see the template's
-[container contract](https://github.com/NL-BioImaging/bilayers-auto-container/blob/v0.2.1/.claude/skills/create-bilayers-container/references/container-contract.md).
+[container contract](https://github.com/NL-BioImaging/bilayers-auto-container/blob/v0.3.0/.claude/skills/create-bilayers-container/references/container-contract.md).
 
 ## Development and release
 

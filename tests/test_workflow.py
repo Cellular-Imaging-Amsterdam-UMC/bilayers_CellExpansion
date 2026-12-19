@@ -19,7 +19,7 @@ from bilayers_auto.contract import add_omero_metadata, slurm_argv
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config.yaml"
 DATA = Path(__file__).resolve().parent / "data"
-TEMPLATE_TAG = "v0.2.1"
+TEMPLATE_TAG = "v0.3.0"
 # expected label image of each input (the original wrapper replaces "Nuclei" by "Cells" in the name)
 EXPECTED = {"sample1_Nuclei": "sample1_Cells.tif", "sample2": "sample2.tif"}
 

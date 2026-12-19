@@ -33,7 +33,7 @@ COPY biaflows/ /app/biaflows/
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python
 RUN uv venv /opt/bilayers --python 3.12 \
-    && uv pip install --no-cache --python /opt/bilayers/bin/python "bilayers-auto-container @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git@v0.2.1" \
+    && uv pip install --no-cache --python /opt/bilayers/bin/python "bilayers-auto-container @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git@v0.3.0" \
     && chmod -R a+rX /opt/bilayers /opt/uv-python
 
 LABEL org.opencontainers.image.title="bilayers_CellExpansion" \
